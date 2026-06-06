@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="75 Hard" />
+<meta name="theme-color" content="#f5efe6" />
+<title>75 Hard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --cream: #f5efe6;
+  --linen: #ede0ce;
+  --sand: #e8d5b8;
+  --bronze-light: #d4b896;
+  --bronze: #c8a97a;
+  --bronze-mid: #b8935a;
+  --bronze-dark: #7a5c2e;
+  --espresso: #4a3020;
+  --text: #3a2810;
+  --muted: #a08060;
+  --radius: 18px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  background: var(--cream);
+  font-family: 'DM Sans', sans-serif;
+  color: var(--text);
+  overflow: hidden;
+}
+
+/* ── APP SHELL ── */
+.app {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--cream);
+  max-width: 430px;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ── SCREENS ── */
+.screen {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  display: none;
+  padding-bottom: calc(72px + var(--safe-bottom));
+  padding-top: var(--safe-top);
+}
+.screen.active { display: block; }
+
+/* ── BOTTOM NAV ── */
+.nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  background: rgba(245,239,230,0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--bronze-light);
+  display: flex;
+  padding-bottom: var(--safe-bottom);
+  z-index: 100;
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0 8px;
+  cursor: pointer;
+  gap: 3px;
+  transition: opacity 0.2s;
+}
+.nav-icon {
+  font-size: 22px;
+  color: var(--muted);
+  transition: color 0.2s, transform 0.2s;
+}
+.nav-label {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+  transition: color 0.2s;
+}
+.nav-item.active .nav-icon { color: var(--bronze-dark); transform: translateY(-1px); }
+.nav-item.active .nav-label { color: var(--bronze-dark); font-weight: 500; }
+
+/* ══════════════════════════════
+   WELKOMST SCREEN
+══════════════════════════════ */
+#screen-home .hero {
+  height: 55dvh;
+  position: relative;
+  overflow: hidden;
+  background: var(--espresso);
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+.hero-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(170deg, transparent 30%, rgba(74,48,32,0.7) 70%, rgba(58,40,16,0.95) 100%);
+}
+.hero-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.hero-empty-icon { font-size: 48px; color: var(--bronze); opacity: 0.7; }
+.hero-empty-text { font-family: 'Cormorant Garamond', serif; font-size: 20px; color: var(--bronze-light); font-style: italic; }
+.hero-empty-sub { font-size: 12px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+
+.hero-top {
+  position: absolute;
+  top: calc(var(--safe-top) + 14px);
+  left: 0; right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+}
+.hero-badge {
+  background: rgba(245,239,230,0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 99px;
+  padding: 5px 14px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--bronze-dark);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hero-upload-btn {
+  background: rgba(245,239,230,0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: none;
+  border-radius: 99px;
+  padding: 6px 14px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--bronze-dark);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  letter-spacing: 0.05em;
+}
+
+.hero-bottom {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 20px 24px 24px;
+}
+.hero-date {
+  font-size: 11px;
+  color: rgba(245,239,230,0.6);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.hero-quote {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-style: italic;
+  color: #fff;
+  line-height: 1.4;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.4);
+}
+
+/* photo thumb strip */
+.thumb-strip {
+  display: flex;
+  gap: 8px;
+  padding: 12px 20px;
+  overflow-x: auto;
+  background: var(--linen);
+  scrollbar-width: none;
+}
+.thumb-strip::-webkit-scrollbar { display: none; }
+.thumb {
+  width: 48px; height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid transparent;
+  cursor: pointer;
+  opacity: 0.65;
+  transition: all 0.2s;
+}
+.thumb.active { border-color: var(--bronze); opacity: 1; }
+.thumb-add-btn {
+  width: 48px; height: 48px;
+  border-radius: 10px;
+  background: var(--cream);
+  border: 1.5px dashed var(--bronze);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  color: var(--bronze);
+  font-size: 20px;
+  transition: background 0.2s;
+}
+
+/* stats row */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 1px;
+  background: var(--bronze-light);
+  margin: 0;
+}
+.stat-box {
+  background: var(--cream);
+  padding: 16px 12px;
+  text-align: center;
+}
+.stat-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--bronze-dark);
+}
+.stat-lbl {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+/* progress */
+.prog-section { padding: 20px 24px 8px; }
+.prog-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.prog-track {
+  background: var(--sand);
+  border-radius: 99px;
+  height: 4px;
+  overflow: hidden;
+}
+.prog-bar {
+  height: 4px;
+  background: linear-gradient(90deg, var(--bronze), var(--bronze-dark));
+  border-radius: 99px;
+  transition: width 0.8s cubic-bezier(.4,0,.2,1);
+}
+
+/* affirmations */
+.aff-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 16px 24px 24px;
+}
+.aff-pill {
+  background: var(--linen);
+  color: var(--bronze-dark);
+  border-radius: 99px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* rotating quote */
+.home-quote {
+  padding: 0 24px 20px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+  font-style: italic;
+  color: var(--muted);
+  text-align: center;
+  border-top: 1px solid var(--sand);
+  padding-top: 16px;
+  transition: opacity 0.5s;
+}
+
+/* ══════════════════════════════
+   TAKEN SCREEN
+══════════════════════════════ */
+.screen-header {
+  padding: calc(var(--safe-top) + 24px) 24px 16px;
+  background: var(--cream);
+}
+.screen-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px;
+  font-weight: 500;
+  color: var(--espresso);
+  margin-bottom: 2px;
+}
+.screen-sub {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.task-list { padding: 0 16px; display: flex; flex-direction: column; gap: 8px; }
+
+.task-card {
+  background: #fff;
+  border: 1px solid var(--sand);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  -webkit-user-select: none;
+}
+.task-card:active { transform: scale(0.98); }
+.task-card.done {
+  background: #fdf8f2;
+  border-color: var(--bronze);
+}
+.task-check {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid var(--bronze-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.25s;
+  font-size: 13px;
+  color: transparent;
+}
+.task-card.done .task-check {
+  background: var(--bronze);
+  border-color: var(--bronze);
+  color: #fff;
+}
+.task-emoji { font-size: 20px; width: 28px; text-align: center; flex-shrink: 0; }
+.task-info { flex: 1; }
+.task-name { font-size: 15px; font-weight: 500; color: var(--text); }
+.task-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.task-del {
+  font-size: 18px;
+  color: var(--sand);
+  padding: 4px;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.task-del:active { color: #e24b4a; }
+
+.add-task-row {
+  display: flex;
+  gap: 8px;
+  margin: 12px 16px 0;
+}
+.add-task-input {
+  flex: 1;
+  background: #fff;
+  border: 1px solid var(--sand);
+  border-radius: 12px;
+  padding: 0 14px;
+  font-size: 14px;
+  color: var(--text);
+  height: 44px;
+  font-family: 'DM Sans', sans-serif;
+  outline: none;
+  -webkit-appearance: none;
+}
+.add-task-input::placeholder { color: var(--muted); }
+.add-task-input:focus { border-color: var(--bronze); }
+.add-task-btn {
+  background: var(--bronze-dark);
+  color: var(--cream);
+  border: none;
+  border-radius: 12px;
+  padding: 0 18px;
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  height: 44px;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+.add-task-btn:active { background: var(--espresso); }
+
+.save-day-btn {
+  display: block;
+  width: calc(100% - 32px);
+  margin: 20px 16px 0;
+  background: var(--bronze-dark);
+  color: var(--cream);
+  border: none;
+  border-radius: 14px;
+  padding: 16px;
+  font-size: 15px;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  letter-spacing: 0.03em;
+  transition: background 0.2s, transform 0.1s;
+}
+.save-day-btn:active { transform: scale(0.98); background: var(--espresso); }
+
+/* ══════════════════════════════
+   ETEN SCREEN
+══════════════════════════════ */
+.food-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 0 16px;
+}
+.food-card {
+  background: #fff;
+  border: 1px solid var(--sand);
+  border-radius: 14px;
+  padding: 14px;
+}
+.food-card.wide { grid-column: 1 / -1; }
+.food-lbl {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.food-textarea {
+  width: 100%;
+  border: none;
+  background: var(--cream);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: var(--text);
+  resize: none;
+  min-height: 64px;
+  font-family: 'DM Sans', sans-serif;
+  outline: none;
+}
+.food-textarea::placeholder { color: var(--muted); }
+
+/* ══════════════════════════════
+   VOORTGANG SCREEN
+══════════════════════════════ */
+.history-list { padding: 0 16px; display: flex; flex-direction: column; gap: 8px; }
+.history-card {
+  background: #fff;
+  border: 1px solid var(--sand);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.history-day-badge {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--linen);
+  color: var(--bronze-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.history-info { flex: 1; }
+.history-date { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+.history-tasks { font-size: 14px; font-weight: 500; color: var(--text); }
+.history-mini-bar {
+  background: var(--sand);
+  border-radius: 99px;
+  height: 3px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+.history-mini-fill { height: 3px; border-radius: 99px; }
+
+.empty-history {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--muted);
+}
+.empty-history-icon { font-size: 40px; margin-bottom: 12px; color: var(--bronze-light); }
+.empty-history-text { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-style: italic; color: var(--bronze-dark); }
+.empty-history-sub { font-size: 13px; margin-top: 6px; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: calc(80px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--espresso);
+  color: var(--bronze-light);
+  border-radius: 99px;
+  padding: 10px 22px;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s;
+  white-space: nowrap;
+  z-index: 200;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+input[type=file] { display: none; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ── HOME SCREEN ── -->
+  <div class="screen active" id="screen-home">
+    <div class="hero" id="hero" onclick="heroTap()">
+      <img class="hero-bg" id="heroBg" />
+      <div class="hero-gradient" id="heroGrad" style="display:none"></div>
+      <div class="hero-empty" id="heroEmpty">
+        <div class="hero-empty-icon">📸</div>
+        <div class="hero-empty-text">Voeg jouw dagfoto toe</div>
+        <div class="hero-empty-sub">Tik om te uploaden</div>
+      </div>
+      <div class="hero-top">
+        <div class="hero-badge">Dag <span id="heroDayBadge">1</span> · 75 Hard</div>
+        <button class="hero-upload-btn" onclick="event.stopPropagation(); triggerUpload()">📷 Upload</button>
+      </div>
+      <div class="hero-bottom" id="heroBottom" style="display:none">
+        <div class="hero-date" id="heroDate"></div>
+        <div class="hero-quote" id="heroQuote"></div>
+      </div>
+    </div>
+
+    <div class="thumb-strip" id="thumbStrip">
+      <div class="thumb-add-btn" onclick="triggerUpload()">+</div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-val" id="statDay">1</div><div class="stat-lbl">Dag</div></div>
+      <div class="stat-box"><div class="stat-val" id="statLeft">74</div><div class="stat-lbl">Te gaan</div></div>
+      <div class="stat-box"><div class="stat-val" id="statPct">1%</div><div class="stat-lbl">Klaar</div></div>
+    </div>
+
+    <div class="prog-section">
+      <div class="prog-header">
+        <span>Voortgang</span>
+        <span id="progLbl">1 / 75</span>
+      </div>
+      <div class="prog-track"><div class="prog-bar" id="progBar" style="width:1.3%"></div></div>
+    </div>
+
+    <div class="aff-row">
+      <div class="aff-pill">🥗 Eet clean</div>
+      <div class="aff-pill">💧 Drink water</div>
+      <div class="aff-pill">📖 Lees elke dag</div>
+      <div class="aff-pill">🏃 Beweeg</div>
+      <div class="aff-pill">📸 Maak je foto</div>
+      <div class="aff-pill">✨ Jij kan dit</div>
+    </div>
+
+    <div class="home-quote" id="homeQuote">"Discipline is de liefde voor jezelf."</div>
+  </div>
+
+  <!-- ── TAKEN SCREEN ── -->
+  <div class="screen" id="screen-taken">
+    <div class="screen-header">
+      <div class="screen-title">Vandaag</div>
+      <div class="screen-sub" id="takenSub">Dag 1 · 0 van 6 voltooid</div>
+    </div>
+    <div class="task-list" id="taskList"></div>
+    <div class="add-task-row">
+      <input class="add-task-input" id="newTaskInput" type="text" placeholder="Eigen taak toevoegen..." />
+      <button class="add-task-btn" onclick="addTask()">+</button>
+    </div>
+    <button class="save-day-btn" onclick="saveDay()">Dag opslaan ✓</button>
+  </div>
+
+  <!-- ── ETEN SCREEN ── -->
+  <div class="screen" id="screen-eten">
+    <div class="screen-header">
+      <div class="screen-title">Eten</div>
+      <div class="screen-sub">Wat heb je gegeten vandaag?</div>
+    </div>
+    <div class="food-grid">
+      <div class="food-card">
+        <div class="food-lbl">🌅 Ontbijt</div>
+        <textarea class="food-textarea" id="f-ontbijt" placeholder="Bijv. havermout met fruit"></textarea>
+      </div>
+      <div class="food-card">
+        <div class="food-lbl">☀️ Lunch</div>
+        <textarea class="food-textarea" id="f-lunch" placeholder="Bijv. salade met kip"></textarea>
+      </div>
+      <div class="food-card">
+        <div class="food-lbl">🌙 Avondeten</div>
+        <textarea class="food-textarea" id="f-avond" placeholder="Bijv. zalm met groenten"></textarea>
+      </div>
+      <div class="food-card">
+        <div class="food-lbl">🍎 Snacks</div>
+        <textarea class="food-textarea" id="f-snacks" placeholder="Bijv. noten, fruit"></textarea>
+      </div>
+      <div class="food-card wide">
+        <div class="food-lbl">📝 Notities</div>
+        <textarea class="food-textarea" id="f-notes" placeholder="Hoe voelde je je? Calorieën, macros..." style="min-height:72px"></textarea>
+      </div>
+    </div>
+    <button class="save-day-btn" onclick="saveFood()" style="margin-bottom:8px;">Eten opslaan ✓</button>
+  </div>
+
+  <!-- ── VOORTGANG SCREEN ── -->
+  <div class="screen" id="screen-voortgang">
+    <div class="screen-header">
+      <div class="screen-title">Voortgang</div>
+      <div class="screen-sub" id="vSub">Jouw 75-dagenreis</div>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+
+  <!-- ── BOTTOM NAV ── -->
+  <nav class="nav">
+    <div class="nav-item active" onclick="showScreen('home',this)">
+      <div class="nav-icon">🏠</div>
+      <div class="nav-label">Home</div>
+    </div>
+    <div class="nav-item" onclick="showScreen('taken',this)">
+      <div class="nav-icon">✅</div>
+      <div class="nav-label">Taken</div>
+    </div>
+    <div class="nav-item" onclick="showScreen('eten',this)">
+      <div class="nav-icon">🥗</div>
+      <div class="nav-label">Eten</div>
+    </div>
+    <div class="nav-item" onclick="showScreen('voortgang',this)">
+      <div class="nav-icon">📊</div>
+      <div class="nav-label">Voortgang</div>
+    </div>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+<input type="file" accept="image/*" id="fileInput" onchange="handleUpload(this)" />
+
+<script>
+const QUOTES = [
+  '"Discipline is de liefde voor jezelf."',
+  '"Jij bent sterker dan je excuses."',
+  '"Elke dag een beetje beter."',
+  '"Je lichaam houdt bij wat je doet."',
+  '"Jouw toekomstige zelf bedankt je."',
+  '"Klein beginnen, groot eindigen."',
+  '"Vandaag ben je weer een stap dichterbij."',
+  '"Rust is een beloning, niet een gewoonte."',
+  '"De enige slechte training is die je niet deed."',
+  '"Succes is de som van kleine inspanningen."',
+];
+
+const DEFAULT_TASKS = [
+  { id:'t1', name:'30 min krachttraining', desc:'Gewichten, weerstand of bodyweight', emoji:'💪', done:false },
+  { id:'t2', name:'10.000 stappen', desc:'Wandelen, rennen of actief bewegen', emoji:'🏃', done:false },
+  { id:'t3', name:'2 liter water', desc:'Minimaal 8 glazen water', emoji:'💧', done:false },
+  { id:'t4', name:'10 bladzijden lezen', desc:'Non-fictie of persoonlijke ontwikkeling', emoji:'📖', done:false },
+  { id:'t5', name:'Dieet volgen', desc:'Geen cheat meals, geen alcohol', emoji:'🥗', done:false },
+  { id:'t6', name:'Voortgangsfoto maken', desc:'Documenteer je transformatie', emoji:'📸', done:false },
+];
+
+let state = {
+  day: 1,
+  tasks: JSON.parse(JSON.stringify(DEFAULT_TASKS)),
+  history: [],
+  food: {},
+  quoteIdx: 0
+};
+let photos = [];
+let activePhotoIdx = 0;
+let quoteTimer;
+
+// ── STORAGE ──
+function saveState() {
+  try { localStorage.setItem('75hard-state', JSON.stringify(state)); } catch(e) {}
+}
+function savePhotos() {
+  try {
+    // save only last 20 photos to avoid storage limits
+    const toSave = photos.slice(0,20).map(p => ({ src: p.src, date: p.date }));
+    localStorage.setItem('75hard-photos', JSON.stringify(toSave));
+  } catch(e) {}
+}
+function loadAll() {
+  try {
+    const s = localStorage.getItem('75hard-state');
+    if (s) state = { ...state, ...JSON.parse(s) };
+    if (!state.tasks || !state.tasks.length) state.tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+  } catch(e) {}
+  try {
+    const p = localStorage.getItem('75hard-photos');
+    if (p) photos = JSON.parse(p);
+  } catch(e) {}
+}
+
+// ── NAVIGATION ──
+function showScreen(name, el) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+  if (name === 'voortgang') renderHistory();
+  if (name === 'taken') renderTasks();
+  if (name === 'eten') loadFood();
+}
+
+// ── PHOTO UPLOAD ──
+function triggerUpload() { document.getElementById('fileInput').click(); }
+function heroTap() { if (photos.length === 0) triggerUpload(); }
+
+function handleUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  // compress before storing
+  const img = new Image();
+  const url = URL.createObjectURL(file);
+  img.onload = () => {
+    const canvas = document.createElement('canvas');
+    const maxW = 800;
+    const scale = Math.min(1, maxW / img.width);
+    canvas.width = img.width * scale;
+    canvas.height = img.height * scale;
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+    URL.revokeObjectURL(url);
+    const today = new Date().toLocaleDateString('nl-NL', { weekday:'long', day:'numeric', month:'long' });
+    photos.unshift({ src: dataUrl, date: today });
+    activePhotoIdx = 0;
+    savePhotos();
+    renderHome();
+    showToast('Foto toegevoegd! 📸');
+  };
+  img.src = url;
+  input.value = '';
+}
+
+function showPhoto(idx) {
+  activePhotoIdx = idx;
+  const p = photos[idx];
+  const bg = document.getElementById('heroBg');
+  bg.src = p.src;
+  bg.style.display = 'block';
+  document.getElementById('heroGrad').style.display = 'block';
+  document.getElementById('heroEmpty').style.display = 'none';
+  document.getElementById('heroBottom').style.display = 'block';
+  document.getElementById('heroDate').textContent = p.date;
+  document.getElementById('heroQuote').textContent = QUOTES[state.quoteIdx % QUOTES.length];
+  document.querySelectorAll('.thumb').forEach((t,i) => t.classList.toggle('active', i === idx));
+}
+
+function renderThumbStrip() {
+  const strip = document.getElementById('thumbStrip');
+  strip.innerHTML = '<div class="thumb-add-btn" onclick="triggerUpload()">+</div>';
+  photos.forEach((p, i) => {
+    const img = document.createElement('img');
+    img.src = p.src;
+    img.className = 'thumb' + (i === activePhotoIdx ? ' active' : '');
+    img.onclick = () => showPhoto(i);
+    strip.appendChild(img);
+  });
+}
+
+// ── HOME ──
+function renderHome() {
+  const day = state.day;
+  const pct = Math.max(1, Math.round((day/75)*100));
+  document.getElementById('heroDayBadge').textContent = day;
+  document.getElementById('statDay').textContent = day;
+  document.getElementById('statLeft').textContent = 75 - day;
+  document.getElementById('statPct').textContent = pct + '%';
+  document.getElementById('progLbl').textContent = day + ' / 75';
+  document.getElementById('progBar').style.width = pct + '%';
+  renderThumbStrip();
+  if (photos.length > 0) showPhoto(activePhotoIdx);
+
+  // rotate quote
+  clearInterval(quoteTimer);
+  document.getElementById('homeQuote').textContent = QUOTES[state.quoteIdx % QUOTES.length];
+  quoteTimer = setInterval(() => {
+    state.quoteIdx = (state.quoteIdx + 1) % QUOTES.length;
+    document.getElementById('homeQuote').textContent = QUOTES[state.quoteIdx % QUOTES.length];
+    if (photos.length > 0) document.getElementById('heroQuote').textContent = QUOTES[state.quoteIdx % QUOTES.length];
+    saveState();
+  }, 5000);
+}
+
+// ── TASKS ──
+function renderTasks() {
+  const done = state.tasks.filter(t => t.done).length;
+  document.getElementById('takenSub').textContent = `Dag ${state.day} · ${done} van ${state.tasks.length} voltooid`;
+  const list = document.getElementById('taskList');
+  list.innerHTML = '';
+  state.tasks.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'task-card' + (t.done ? ' done' : '');
+    el.innerHTML = `
+      <div class="task-check">${t.done ? '✓' : ''}</div>
+      <div class="task-emoji">${t.emoji || '⭐'}</div>
+      <div class="task-info">
+        <div class="task-name">${t.name}</div>
+        <div class="task-desc">${t.desc || ''}</div>
+      </div>
+      <div class="task-del" onclick="deleteTask('${t.id}',event)">×</div>
+    `;
+    el.addEventListener('click', e => { if (!e.target.closest('.task-del')) toggleTask(t.id); });
+    list.appendChild(el);
+  });
+}
+
+function toggleTask(id) {
+  const t = state.tasks.find(t => t.id === id);
+  if (t) { t.done = !t.done; saveState(); renderTasks(); }
+}
+
+function deleteTask(id, e) {
+  e.stopPropagation();
+  state.tasks = state.tasks.filter(t => t.id !== id);
+  saveState(); renderTasks();
+}
+
+function addTask() {
+  const input = document.getElementById('newTaskInput');
+  const name = input.value.trim();
+  if (!name) return;
+  state.tasks.push({ id:'t'+Date.now(), name, desc:'', emoji:'⭐', done:false });
+  input.value = '';
+  saveState(); renderTasks();
+}
+
+function saveDay() {
+  const done = state.tasks.filter(t => t.done).length;
+  const entry = {
+    day: state.day,
+    date: new Date().toLocaleDateString('nl-NL', { day:'numeric', month:'long' }),
+    done, total: state.tasks.length
+  };
+  const idx = state.history.findIndex(h => h.day === state.day);
+  if (idx >= 0) state.history[idx] = entry; else state.history.push(entry);
+
+  if (done === state.tasks.length && done > 0) {
+    state.day = Math.min(state.day + 1, 75);
+    state.tasks = state.tasks.map(t => ({ ...t, done: false }));
+    showToast(`Dag ${state.day - 1} voltooid! 🔥`);
+  } else {
+    showToast('Voortgang opgeslagen!');
+  }
+  saveState(); renderTasks(); renderHome();
+}
+
+// ── FOOD ──
+function loadFood() {
+  const f = state.food || {};
+  document.getElementById('f-ontbijt').value = f.ontbijt || '';
+  document.getElementById('f-lunch').value = f.lunch || '';
+  document.getElementById('f-avond').value = f.avond || '';
+  document.getElementById('f-snacks').value = f.snacks || '';
+  document.getElementById('f-notes').value = f.notes || '';
+}
+
+function saveFood() {
+  state.food = {
+    ontbijt: document.getElementById('f-ontbijt').value,
+    lunch: document.getElementById('f-lunch').value,
+    avond: document.getElementById('f-avond').value,
+    snacks: document.getElementById('f-snacks').value,
+    notes: document.getElementById('f-notes').value,
+  };
+  saveState(); showToast('Eten opgeslagen! 🥗');
+}
+
+// ── HISTORY ──
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  const sub = document.getElementById('vSub');
+  list.innerHTML = '';
+  if (state.history.length === 0) {
+    list.innerHTML = `<div class="empty-history">
+      <div class="empty-history-icon">📅</div>
+      <div class="empty-history-text">Nog geen dagen opgeslagen</div>
+      <div class="empty-history-sub">Vink je taken af en sla je eerste dag op!</div>
+    </div>`;
+    return;
+  }
+  sub.textContent = `${state.history.length} ${state.history.length === 1 ? 'dag' : 'dagen'} voltooid`;
+  [...state.history].reverse().forEach(h => {
+    const pct = Math.round((h.done/h.total)*100);
+    const color = pct===100 ? '#7a5c2e' : pct>=50 ? '#c8a97a' : '#e24b4a';
+    const el = document.createElement('div');
+    el.className = 'history-card';
+    el.innerHTML = `
+      <div class="history-day-badge" style="background:${color}20;color:${color}">${h.day}</div>
+      <div class="history-info">
+        <div class="history-date">${h.date}</div>
+        <div class="history-tasks">${h.done}/${h.total} taken · ${pct}%</div>
+        <div class="history-mini-bar"><div class="history-mini-fill" style="width:${pct}%;background:${color}"></div></div>
+      </div>
+    `;
+    list.appendChild(el);
+  });
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── KEYBOARD ──
+document.getElementById('newTaskInput').addEventListener('keydown', e => { if (e.key==='Enter') addTask(); });
+
+// ── INIT ──
+loadAll();
+renderHome();
+renderTasks();
+</script>
+</body>
+</html>
